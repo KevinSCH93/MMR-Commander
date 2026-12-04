@@ -12,7 +12,7 @@ const supabase = createClient(
   SUPABASE_ANON_KEY
 );
 
-// ELEMENTOS DE LA PAGINA
+// ELEMENTOS GENERALES
 
 const status = document.getElementById("status");
 const loginForm = document.getElementById("login-form");
@@ -23,11 +23,24 @@ const logoutButton = document.getElementById("logout-button");
 const adminPanel = document.getElementById("admin-panel");
 const playersList = document.getElementById("players-list");
 
+// ELEMENTOS DE JUGADORES
+
 const playerForm = document.getElementById("player-form");
 const playerNameInput = document.getElementById("player-name");
 const playerSubmit = document.getElementById("player-submit");
 const playerStatus = document.getElementById("player-status");
 const adminPlayersList = document.getElementById("admin-players-list");
+
+// ELEMENTOS DE TORNEOS
+
+const tournamentForm = document.getElementById("tournament-form");
+const tournamentName = document.getElementById("tournament-name");
+const tournamentDate = document.getElementById("tournament-date");
+const tournamentLocation = document.getElementById("tournament-location");
+const tournamentNotes = document.getElementById("tournament-notes");
+const tournamentSubmit = document.getElementById("tournament-submit");
+const tournamentStatus = document.getElementById("tournament-status");
+const tournamentsList = document.getElementById("tournaments-list");
 
 // MENSAJES
 
@@ -37,6 +50,10 @@ function showStatus(message) {
 
 function showPlayerStatus(message) {
   playerStatus.textContent = message;
+}
+
+function showTournamentStatus(message) {
+  tournamentStatus.textContent = message;
 }
 
 // RANKING PUBLICO
@@ -75,7 +92,7 @@ async function loadPlayers() {
   });
 }
 
-// LISTA ADMINISTRATIVA
+// LISTA ADMINISTRATIVA DE JUGADORES
 
 async function loadAdminPlayers() {
   adminPlayersList.replaceChildren();
@@ -114,12 +131,10 @@ async function loadAdminPlayers() {
     button.type = "button";
     button.dataset.playerId = player.id;
     button.dataset.active = String(player.active);
-
     button.textContent =
       player.active ? "Desactivar" : "Reactivar";
 
     item.append(information, " ", button);
-
     adminPlayersList.appendChild(item);
   });
 }
@@ -141,7 +156,7 @@ playerForm.addEventListener("submit", async (event) => {
 
   const { error } = await supabase
     .from("players")
-    .insert({ name: name });
+    .insert({ name });
 
   playerSubmit.disabled = false;
 
@@ -181,7 +196,6 @@ adminPlayersList.addEventListener("click", async (event) => {
   const newActiveState = !currentlyActive;
 
   button.disabled = true;
-
   showPlayerStatus("Actualizando jugador...");
 
   const { error } = await supabase
@@ -191,7 +205,6 @@ adminPlayersList.addEventListener("click", async (event) => {
 
   if (error) {
     console.error(error);
-
     button.disabled = false;
     showPlayerStatus("No se pudo actualizar el jugador.");
     return;
@@ -205,6 +218,105 @@ adminPlayersList.addEventListener("click", async (event) => {
 
   await loadPlayers();
   await loadAdminPlayers();
+});
+
+// LISTA DE TORNEOS
+
+async function loadTournaments() {
+  tournamentsList.replaceChildren();
+
+  const { data, error } = await supabase
+    .from("tournaments")
+    .select("id, name, event_date, location, notes")
+    .order("event_date", { ascending: false })
+    .order("id", { ascending: false });
+
+  if (error) {
+    showTournamentStatus("No se pudieron cargar los torneos.");
+    console.error(error);
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    const item = document.createElement("li");
+    item.textContent = "Todavía no hay torneos registrados.";
+    tournamentsList.appendChild(item);
+    return;
+  }
+
+  data.forEach((tournament) => {
+    const item = document.createElement("li");
+
+    const name = document.createElement("strong");
+    name.textContent = tournament.name;
+
+    const details = document.createElement("p");
+
+    const date = tournament.event_date
+      ? new Date(tournament.event_date + "T12:00:00")
+          .toLocaleDateString("es-AR")
+      : "Sin fecha";
+
+    details.textContent =
+      `Fecha: ${date}` +
+      (tournament.location
+        ? ` | Lugar: ${tournament.location}`
+        : "");
+
+    item.append(name, details);
+
+    if (tournament.notes) {
+      const notes = document.createElement("p");
+      notes.textContent = `Observaciones: ${tournament.notes}`;
+      item.appendChild(notes);
+    }
+
+    tournamentsList.appendChild(item);
+  });
+}
+
+// CREAR TORNEO
+
+tournamentForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  const name = tournamentName.value.trim();
+  const date = tournamentDate.value;
+  const location = tournamentLocation.value.trim();
+  const notes = tournamentNotes.value.trim();
+
+  if (!name || !date) {
+    showTournamentStatus(
+      "El nombre y la fecha del torneo son obligatorios."
+    );
+    return;
+  }
+
+  tournamentSubmit.disabled = true;
+  showTournamentStatus("Creando torneo...");
+
+  const { error } = await supabase
+    .from("tournaments")
+    .insert({
+      name: name,
+      event_date: date,
+      location: location || null,
+      notes: notes || null
+    });
+
+  tournamentSubmit.disabled = false;
+
+  if (error) {
+    console.error(error);
+    showTournamentStatus("No se pudo crear el torneo.");
+    return;
+  }
+
+  tournamentForm.reset();
+
+  showTournamentStatus("Torneo creado correctamente.");
+
+  await loadTournaments();
 });
 
 // COMPROBAR SESION
@@ -255,6 +367,7 @@ async function checkSession() {
   showStatus("Sesión iniciada como administrador.");
 
   await loadAdminPlayers();
+  await loadTournaments();
 }
 
 // INICIAR SESION
