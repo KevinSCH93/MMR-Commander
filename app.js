@@ -141,6 +141,39 @@ async function loadAdminPlayers() {
   });
 }
 
+adminPlayersList.addEventListener("click", async (event) => {
+  const button = event.target.closest("button[data-player-id]");
+
+  if (!button) return;
+
+  const playerId = Number(button.dataset.playerId);
+  const currentlyActive = button.dataset.active === "true";
+  const newActiveState = !currentlyActive;
+
+  button.disabled = true;
+  showPlayerStatus("Actualizando jugador...");
+
+  const { error } = await supabase
+    .from("players")
+    .update({ active: newActiveState })
+    .eq("id", playerId);
+
+  if (error) {
+    button.disabled = false;
+    showPlayerStatus("No se pudo actualizar el jugador.");
+    return;
+  }
+
+  showPlayerStatus(
+    newActiveState
+      ? "Jugador reactivado correctamente."
+      : "Jugador desactivado correctamente."
+  );
+
+  await loadPlayers();
+  await loadAdminPlayers();
+});
+
 // Registrar un jugador nuevo
 playerForm.addEventListener("submit", async (event) => {
   event.preventDefault();
