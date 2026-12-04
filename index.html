@@ -5,8 +5,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>MMR Commander</title>
+
   <style>
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+    }
 
     body {
       margin: 0;
@@ -22,7 +25,10 @@
       border-bottom: 1px solid #334155;
     }
 
-    h1 { color: #60a5fa; margin: 0 0 8px; }
+    h1 {
+      color: #60a5fa;
+      margin: 0 0 8px;
+    }
 
     main {
       width: min(900px, 92%);
@@ -37,9 +43,18 @@
       margin-bottom: 24px;
     }
 
-    h2 { color: #93c5fd; margin-top: 0; }
+    h2 {
+      color: #93c5fd;
+      margin-top: 0;
+    }
 
-    input, button {
+    h3 {
+      color: #bfdbfe;
+    }
+
+    input,
+    textarea,
+    button {
       width: 100%;
       padding: 12px;
       margin: 7px 0;
@@ -47,10 +62,16 @@
       font-size: 15px;
     }
 
-    input {
+    input,
+    textarea {
       background: #0f172a;
       color: white;
       border: 1px solid #475569;
+    }
+
+    textarea {
+      min-height: 90px;
+      resize: vertical;
     }
 
     button {
@@ -61,7 +82,9 @@
       font-weight: bold;
     }
 
-    button:disabled { opacity: .6; }
+    button:disabled {
+      opacity: .6;
+    }
 
     #logout-button {
       background: #475569;
@@ -72,9 +95,17 @@
       border-bottom: 1px solid #334155;
     }
 
-    #status {
+    #status,
+    #player-status,
+    #tournament-status {
       color: #93c5fd;
       overflow-wrap: anywhere;
+    }
+
+    hr {
+      border: 0;
+      border-top: 1px solid #334155;
+      margin: 24px 0;
     }
 
     footer {
@@ -86,14 +117,17 @@
 </head>
 
 <body>
+
   <header>
     <h1>MMR Commander</h1>
     <p>Ranking competitivo de Magic: The Gathering</p>
   </header>
 
   <main>
+
     <section>
       <h2>Ranking de jugadores</h2>
+
       <ol id="players-list">
         <li>Cargando ranking...</li>
       </ol>
@@ -128,40 +162,85 @@
         Cerrar sesión
       </button>
 
-      
-<div id="admin-panel" hidden>
-  <h3>Panel de administración</h3>
-  <p>Sesión de administrador activa.</p>
+      <div id="admin-panel" hidden>
 
-  <hr>
+        <h3>Panel de administración</h3>
+        <p>Sesión de administrador activa.</p>
 
-  <h3>Registrar jugador</h3>
+        <hr>
 
-  <form id="player-form">
-    <input
-      id="player-name"
-      type="text"
-      placeholder="Nombre del jugador"
-      maxlength="100"
-      required
-    >
+        <h3>Registrar jugador</h3>
 
-    <button id="player-submit" type="submit">
-      Agregar jugador
-    </button>
-  </form>
+        <form id="player-form">
+          <input
+            id="player-name"
+            type="text"
+            placeholder="Nombre del jugador"
+            maxlength="100"
+            required
+          >
 
-  <p id="player-status" role="status"></p>
+          <button id="player-submit" type="submit">
+            Agregar jugador
+          </button>
+        </form>
 
-  <hr>
+        <p id="player-status" role="status"></p>
 
-  <h3>Jugadores registrados</h3>
-  <ol id="admin-players-list"></ol>
-</div>
+        <hr>
 
+        <h3>Jugadores registrados</h3>
+        <ol id="admin-players-list"></ol>
+
+        <hr>
+
+        <h3>Crear torneo</h3>
+
+        <form id="tournament-form">
+
+          <input
+            id="tournament-name"
+            type="text"
+            placeholder="Nombre del torneo"
+            maxlength="150"
+            required
+          >
+
+          <input
+            id="tournament-date"
+            type="date"
+            required
+          >
+
+          <input
+            id="tournament-location"
+            type="text"
+            placeholder="Lugar del torneo"
+            maxlength="150"
+          >
+
+          <textarea
+            id="tournament-notes"
+            placeholder="Observaciones (opcional)"
+          ></textarea>
+
+          <button id="tournament-submit" type="submit">
+            Crear torneo
+          </button>
+
+        </form>
+
+        <p id="tournament-status" role="status"></p>
+
+        <h3>Torneos registrados</h3>
+        <ul id="tournaments-list"></ul>
+
+      </div>
 
       <p id="status" role="status">Conectando...</p>
+
     </section>
+
   </main>
 
   <footer>
@@ -169,6 +248,6 @@
   </footer>
 
   <script type="module" src="./app.js"></script>
+
 </body>
 </html>
-
