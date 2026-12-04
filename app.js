@@ -7,13 +7,13 @@ import {
   SUPABASE_ANON_KEY
 } from "./config.js";
 
-// Conexión con Supabase
 const supabase = createClient(
   SUPABASE_URL,
   SUPABASE_ANON_KEY
 );
 
-// Elementos generales
+// ELEMENTOS DE LA PAGINA
+
 const status = document.getElementById("status");
 const loginForm = document.getElementById("login-form");
 const emailInput = document.getElementById("email");
@@ -23,14 +23,14 @@ const logoutButton = document.getElementById("logout-button");
 const adminPanel = document.getElementById("admin-panel");
 const playersList = document.getElementById("players-list");
 
-// Elementos de jugadores
 const playerForm = document.getElementById("player-form");
 const playerNameInput = document.getElementById("player-name");
 const playerSubmit = document.getElementById("player-submit");
 const playerStatus = document.getElementById("player-status");
 const adminPlayersList = document.getElementById("admin-players-list");
 
-// Mensajes
+// MENSAJES
+
 function showStatus(message) {
   status.textContent = message;
 }
@@ -39,7 +39,8 @@ function showPlayerStatus(message) {
   playerStatus.textContent = message;
 }
 
-// Ranking público
+// RANKING PUBLICO
+
 async function loadPlayers() {
   playersList.replaceChildren();
 
@@ -52,7 +53,7 @@ async function loadPlayers() {
 
   if (error) {
     showStatus("No se pudo cargar el ranking.");
-    console.error("Error al cargar ranking:", error);
+    console.error(error);
     return;
   }
 
@@ -74,7 +75,8 @@ async function loadPlayers() {
   });
 }
 
-// Lista administrativa: muestra activos e inactivos
+// LISTA ADMINISTRATIVA
+
 async function loadAdminPlayers() {
   adminPlayersList.replaceChildren();
 
@@ -86,7 +88,7 @@ async function loadAdminPlayers() {
 
   if (error) {
     showPlayerStatus("No se pudo cargar la lista de jugadores.");
-    console.error("Error al cargar jugadores:", error);
+    console.error(error);
     return;
   }
 
@@ -117,11 +119,13 @@ async function loadAdminPlayers() {
       player.active ? "Desactivar" : "Reactivar";
 
     item.append(information, " ", button);
+
     adminPlayersList.appendChild(item);
   });
 }
 
-// Registrar jugador
+// REGISTRAR JUGADORES
+
 playerForm.addEventListener("submit", async (event) => {
   event.preventDefault();
 
@@ -137,19 +141,17 @@ playerForm.addEventListener("submit", async (event) => {
 
   const { error } = await supabase
     .from("players")
-    .insert({ name });
+    .insert({ name: name });
 
   playerSubmit.disabled = false;
 
   if (error) {
-    console.error("Error al registrar jugador:", error);
+    console.error(error);
 
     if (error.code === "23505") {
       showPlayerStatus("Ese jugador ya está registrado.");
     } else {
-      showPlayerStatus(
-        "No se pudo registrar el jugador. Revisá los permisos."
-      );
+      showPlayerStatus("No se pudo registrar el jugador.");
     }
 
     return;
@@ -165,7 +167,8 @@ playerForm.addEventListener("submit", async (event) => {
   await loadAdminPlayers();
 });
 
-// Desactivar o reactivar jugadores
+// DESACTIVAR Y REACTIVAR JUGADORES
+
 adminPlayersList.addEventListener("click", async (event) => {
   const button = event.target.closest("button[data-player-id]");
 
@@ -187,7 +190,7 @@ adminPlayersList.addEventListener("click", async (event) => {
     .eq("id", playerId);
 
   if (error) {
-    console.error("Error al actualizar jugador:", error);
+    console.error(error);
 
     button.disabled = false;
     showPlayerStatus("No se pudo actualizar el jugador.");
@@ -204,7 +207,8 @@ adminPlayersList.addEventListener("click", async (event) => {
   await loadAdminPlayers();
 });
 
-// Comprobar sesión y permisos
+// COMPROBAR SESION
+
 async function checkSession() {
   const {
     data: { user },
@@ -221,6 +225,7 @@ async function checkSession() {
     adminPanel.hidden = true;
     logoutButton.hidden = true;
     loginForm.hidden = false;
+
     showStatus("Conectado. Iniciá sesión para administrar.");
     return;
   }
@@ -252,7 +257,8 @@ async function checkSession() {
   await loadAdminPlayers();
 }
 
-// Iniciar sesión
+// INICIAR SESION
+
 loginForm.addEventListener("submit", async (event) => {
   event.preventDefault();
 
@@ -267,7 +273,7 @@ loginForm.addEventListener("submit", async (event) => {
   loginButton.disabled = false;
 
   if (error) {
-    console.error("Error de inicio de sesión:", error);
+    console.error(error);
     showStatus("No se pudo iniciar sesión. Revisá tus datos.");
     return;
   }
@@ -277,13 +283,14 @@ loginForm.addEventListener("submit", async (event) => {
   await checkSession();
 });
 
-// Cerrar sesión
+// CERRAR SESION
+
 logoutButton.addEventListener("click", async () => {
   const { error } = await supabase.auth.signOut();
 
   if (error) {
-    showStatus("No se pudo cerrar la sesión.");
     console.error(error);
+    showStatus("No se pudo cerrar la sesión.");
     return;
   }
 
@@ -291,11 +298,13 @@ logoutButton.addEventListener("click", async () => {
   showStatus("Sesión cerrada.");
 });
 
-// Cambios de autenticación
+// CAMBIOS DE AUTENTICACION
+
 supabase.auth.onAuthStateChange(() => {
   checkSession();
 });
 
-// Carga inicial
+// CARGA INICIAL
+
 await loadPlayers();
 await checkSession();
