@@ -128,11 +128,37 @@
         Cerrar sesión
       </button>
 
-      <div id="admin-panel" hidden>
-        <h3>Panel de administración</h3>
-        <p>Sesión de administrador activa.</p>
-        <p>Próximamente: jugadores, torneos y carga de resultados.</p>
-      </div>
+      
+<div id="admin-panel" hidden>
+  <h3>Panel de administración</h3>
+  <p>Sesión de administrador activa.</p>
+
+  <hr>
+
+  <h3>Registrar jugador</h3>
+
+  <form id="player-form">
+    <input
+      id="player-name"
+      type="text"
+      placeholder="Nombre del jugador"
+      maxlength="100"
+      required
+    >
+
+    <button id="player-submit" type="submit">
+      Agregar jugador
+    </button>
+  </form>
+
+  <p id="player-status" role="status"></p>
+
+  <hr>
+
+  <h3>Jugadores registrados</h3>
+  <ol id="admin-players-list"></ol>
+</div>
+
 
       <p id="status" role="status">Conectando...</p>
     </section>
