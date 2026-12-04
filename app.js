@@ -71,7 +71,45 @@ async function loadPlayers() {
 }
 
 // Lista dentro del panel administrativo
+
 async function loadAdminPlayers() {
+  adminPlayersList.replaceChildren();
+
+  const { data, error } = await supabase
+    .from("players")
+    .select("id, name, current_mmr, active")
+    .order("current_mmr", { ascending: false })
+    .order("name", { ascending: true });
+
+  if (error) {
+    showPlayerStatus("No se pudo cargar la lista de jugadores.");
+    return;
+  }
+
+  if (!data.length) {
+    adminPlayersList.textContent = "Todavía no hay jugadores registrados.";
+    return;
+  }
+
+  data.forEach((player) => {
+    const item = document.createElement("li");
+
+    const information = document.createElement("span");
+    information.textContent =
+      `${player.name} — ${Number(player.current_mmr).toFixed(2)} MMR — ` +
+      (player.active ? "Activo" : "Inactivo");
+
+    const button = document.createElement("button");
+    button.type = "button";
+    button.dataset.playerId = player.id;
+    button.dataset.active = String(player.active);
+    button.textContent = player.active ? "Desactivar" : "Reactivar";
+
+    item.append(information, " ", button);
+    adminPlayersList.appendChild(item);
+  });
+}
+
   adminPlayersList.replaceChildren();
 
   const { data, error } = await supabase
