@@ -1,251 +1,132 @@
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>MMR Commander</title>
-
   <style>
-    * {
-      box-sizing: border-box;
-    }
-
-    body {
-      margin: 0;
-      background: #101827;
-      color: #f1f5f9;
-      font-family: Arial, sans-serif;
-    }
-
-    header {
-      background: #172438;
-      padding: 24px;
-      text-align: center;
-      border-bottom: 1px solid #334155;
-    }
-
-    h1 {
-      color: #60a5fa;
-      margin: 0 0 8px;
-    }
-
-    main {
-      width: min(900px, 92%);
-      margin: 35px auto;
-    }
-
-    section {
-      background: #172438;
-      border: 1px solid #334155;
-      border-radius: 12px;
-      padding: 22px;
-      margin-bottom: 24px;
-    }
-
-    h2 {
-      color: #93c5fd;
-      margin-top: 0;
-    }
-
-    h3 {
-      color: #bfdbfe;
-    }
-
-    input,
-    textarea,
-    button {
-      width: 100%;
-      padding: 12px;
-      margin: 7px 0;
-      border-radius: 7px;
-      font-size: 15px;
-    }
-
-    input,
-    textarea {
-      background: #0f172a;
-      color: white;
-      border: 1px solid #475569;
-    }
-
-    textarea {
-      min-height: 90px;
-      resize: vertical;
-    }
-
-    button {
-      background: #2563eb;
-      color: white;
-      border: 0;
-      cursor: pointer;
-      font-weight: bold;
-    }
-
-    button:disabled {
-      opacity: .6;
-    }
-
-    #logout-button {
-      background: #475569;
-    }
-
-    li {
-      padding: 12px 8px;
-      border-bottom: 1px solid #334155;
-    }
-
-    #status,
-    #player-status,
-    #tournament-status {
-      color: #93c5fd;
-      overflow-wrap: anywhere;
-    }
-
-    hr {
-      border: 0;
-      border-top: 1px solid #334155;
-      margin: 24px 0;
-    }
-
-    footer {
-      text-align: center;
-      padding: 25px;
-      color: #94a3b8;
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #101827; color: #f1f5f9; font-family: Arial, sans-serif; }
+    header { background: #172438; padding: 24px; text-align: center; border-bottom: 1px solid #334155; }
+    h1 { color: #60a5fa; margin: 0 0 8px; }
+    main { width: min(1000px, 94%); margin: 28px auto; }
+    section, .table-card { background: #172438; border: 1px solid #334155; border-radius: 12px; padding: 20px; margin-bottom: 22px; }
+    h2 { color: #93c5fd; margin-top: 0; }
+    h3 { color: #bfdbfe; }
+    input, textarea, select, button { width: 100%; padding: 12px; margin: 7px 0; border-radius: 7px; font-size: 15px; }
+    input, textarea, select { background: #0f172a; color: white; border: 1px solid #475569; }
+    select[multiple] { min-height: 150px; }
+    textarea { min-height: 80px; resize: vertical; }
+    button { background: #2563eb; color: white; border: 0; cursor: pointer; font-weight: bold; }
+    button:disabled { opacity: .6; cursor: wait; }
+    button.secondary { background: #475569; }
+    button.success { background: #15803d; }
+    button.danger { background: #9f1239; }
+    li { padding: 10px 8px; border-bottom: 1px solid #334155; }
+    #status, #player-status, #tournament-status, #event-status { color: #93c5fd; overflow-wrap: anywhere; }
+    .muted { color: #94a3b8; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .field-label { display: block; color: #cbd5e1; margin-top: 8px; }
+    .inline-check { display: flex; gap: 10px; align-items: center; margin: 10px 0; }
+    .inline-check input { width: auto; margin: 0; }
+    .inline-check label { line-height: 1.4; }
+    .table-card { margin: 14px 0; background: #0f1b2d; }
+    .player-result { display: grid; grid-template-columns: minmax(120px, 1fr) minmax(130px, 180px); gap: 10px; align-items: center; margin: 8px 0; }
+    .player-result select { margin: 0; }
+    .pill { display: inline-block; border: 1px solid #475569; border-radius: 20px; padding: 4px 9px; color: #cbd5e1; font-size: 12px; }
+    hr { border: 0; border-top: 1px solid #334155; margin: 22px 0; }
+    footer { text-align: center; padding: 25px; color: #94a3b8; }
+    [hidden] { display: none !important; }
+    @media (max-width: 520px) {
+      header { padding: 18px 12px; }
+      section { padding: 15px; }
+      .player-result { grid-template-columns: 1fr; gap: 2px; }
     }
   </style>
 </head>
-
 <body>
-
   <header>
     <h1>MMR Commander</h1>
     <p>Ranking competitivo de Magic: The Gathering</p>
   </header>
 
   <main>
-
     <section>
       <h2>Ranking de jugadores</h2>
-
-      <ol id="players-list">
-        <li>Cargando ranking...</li>
-      </ol>
+      <ol id="players-list"><li>Cargando ranking...</li></ol>
     </section>
 
     <section>
       <h2>Acceso administrativo</h2>
-
       <form id="login-form">
-        <input
-          id="email"
-          type="email"
-          placeholder="Correo electrónico"
-          autocomplete="username"
-          required
-        >
-
-        <input
-          id="password"
-          type="password"
-          placeholder="Contraseña"
-          autocomplete="current-password"
-          required
-        >
-
-        <button id="login-button" type="submit">
-          Iniciar sesión
-        </button>
+        <input id="email" type="email" placeholder="Correo electrónico" autocomplete="username" required>
+        <input id="password" type="password" placeholder="Contraseña" autocomplete="current-password" required>
+        <button id="login-button" type="submit">Iniciar sesión</button>
       </form>
-
-      <button id="logout-button" hidden type="button">
-        Cerrar sesión
-      </button>
+      <button id="logout-button" class="secondary" hidden type="button">Cerrar sesión</button>
 
       <div id="admin-panel" hidden>
-
         <h3>Panel de administración</h3>
         <p>Sesión de administrador activa.</p>
-
         <hr>
 
         <h3>Registrar jugador</h3>
-
         <form id="player-form">
-          <input
-            id="player-name"
-            type="text"
-            placeholder="Nombre del jugador"
-            maxlength="100"
-            required
-          >
-
-          <button id="player-submit" type="submit">
-            Agregar jugador
-          </button>
+          <input id="player-name" type="text" placeholder="Nombre del jugador" maxlength="100" required>
+          <button id="player-submit" type="submit">Agregar jugador</button>
         </form>
-
         <p id="player-status" role="status"></p>
 
         <hr>
-
         <h3>Jugadores registrados</h3>
         <ol id="admin-players-list"></ol>
 
         <hr>
-
         <h3>Crear torneo</h3>
-
         <form id="tournament-form">
-
-          <input
-            id="tournament-name"
-            type="text"
-            placeholder="Nombre del torneo"
-            maxlength="150"
-            required
-          >
-
-          <input
-            id="tournament-date"
-            type="date"
-            required
-          >
-
-          <input
-            id="tournament-location"
-            type="text"
-            placeholder="Lugar del torneo"
-            maxlength="150"
-          >
-
-          <textarea
-            id="tournament-notes"
-            placeholder="Observaciones (opcional)"
-          ></textarea>
-
-          <button id="tournament-submit" type="submit">
-            Crear torneo
-          </button>
-
+          <input id="tournament-name" type="text" placeholder="Nombre del torneo" maxlength="150" required>
+          <input id="tournament-date" type="date" required>
+          <input id="tournament-location" type="text" placeholder="Lugar del torneo" maxlength="150">
+          <label class="field-label" for="tournament-scoring-mode">Modalidad de puntuación</label>
+          <select id="tournament-scoring-mode" required>
+            <option value="winner">Por ganador (3 puntos / empate 1 cada uno)</option>
+            <option value="placement">Por posiciones (3, 2, 1, 0)</option>
+          </select>
+          <textarea id="tournament-notes" placeholder="Observaciones (opcional)"></textarea>
+          <button id="tournament-submit" type="submit">Crear torneo</button>
         </form>
-
         <p id="tournament-status" role="status"></p>
-
         <h3>Torneos registrados</h3>
         <ul id="tournaments-list"></ul>
 
+        <hr>
+        <h3>Administrar torneo y generar rondas</h3>
+        <label class="field-label" for="active-tournament">Elegir torneo</label>
+        <select id="active-tournament">
+          <option value="">Seleccioná un torneo</option>
+        </select>
+        <div id="tournament-workspace" hidden>
+          <p id="selected-tournament-info" class="muted"></p>
+          <h3>Participantes</h3>
+          <p class="muted">Seleccioná los jugadores activos que participarán. Los que ya están inscriptos se mantienen.</p>
+          <select id="participant-select" multiple aria-label="Seleccionar participantes"></select>
+          <button id="add-participants-button" type="button">Agregar participantes seleccionados</button>
+          <p id="participant-status" role="status"></p>
+          <ul id="tournament-participant-list"></ul>
+          <button id="generate-round-button" class="success" type="button">Generar siguiente ronda (Shuffle)</button>
+          <p id="round-status" role="status"></p>
+          <div id="rounds-container"></div>
+        </div>
+        <p id="event-status" role="status"></p>
       </div>
-
       <p id="status" role="status">Conectando...</p>
-
     </section>
-
   </main>
 
-  <footer>
-    MMR Commander · Magic: The Gathering
-  </footer>
+  <footer>MMR Commander · Magic: The Gathering</footer>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
 
   <script type="module" src="./app.js"></script>
 
